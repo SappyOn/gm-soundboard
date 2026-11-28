@@ -12,7 +12,7 @@ import webbrowser
 from . import __version__
 from .audio import AudioEngine
 from .hotkeys import HotkeyManager, combo_label
-from .paths import DATA_DIR, SOUNDS_DIR, to_abs, to_rel
+from .paths import COMBAT_FILE, DATA_DIR, SOUNDS_DIR, to_abs, to_rel
 from .starter import STARTER_BOARDS, DownloadError, download_starter
 from .store import SLOTS, THEMES, Store, clean_preset, clean_slot, DEFAULT_HOTKEYS
 
@@ -377,6 +377,27 @@ class Api:
 
         threading.Thread(target=work, name="download", daemon=True).start()
         return {"ok": True}
+
+    # ============================================================== combat tracker
+    def combat_load(self):
+        """Saved combat-tracker state as a JSON string ('' when nothing is saved)."""
+        try:
+            with open(COMBAT_FILE, encoding="utf-8") as f:
+                return f.read()
+        except OSError:
+            return ""
+
+    def combat_save(self, text):
+        if not isinstance(text, str) or len(text) > 2_000_000:
+            return False
+        tmp = COMBAT_FILE + ".tmp"
+        try:
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(text)
+            os.replace(tmp, COMBAT_FILE)
+        except OSError:
+            return False
+        return True
 
     # ============================================================== shutdown
     def _shutdown(self):

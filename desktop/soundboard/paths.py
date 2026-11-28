@@ -26,6 +26,7 @@ RESOURCE_DIR = _resource_dir()
 SOUNDS_DIR = os.path.join(DATA_DIR, "sounds")
 PRESETS_FILE = os.path.join(DATA_DIR, "presets.json")
 SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
+COMBAT_FILE = os.path.join(DATA_DIR, "combat.json")
 
 
 def data_path(*parts: str) -> str:

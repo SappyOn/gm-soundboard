@@ -340,7 +340,7 @@ function onKey(e) {
       if (i >= 0) { e.preventDefault(); return pressPad(i); }
     }
   }
-  if (!typing && !e.ctrlKey && !e.altKey && !e.metaKey && e.code === "KeyE" && !$("modal").classList.contains("open")) toggleEdit();
+  if (!typing && !e.ctrlKey && !e.altKey && !e.metaKey && e.code === "KeyE" && !$("modal").classList.contains("open") && !document.body.classList.contains("mode-combat")) toggleEdit();
 }
 
 /* ------------------------------------------------------------ slot editor */

@@ -350,6 +350,8 @@
         input.click();
       });
     },
+    async combat_load() { try { return localStorage.getItem("gmsb.combat.v1") || ""; } catch { return ""; } },
+    async combat_save(text) { try { localStorage.setItem("gmsb.combat.v1", String(text)); return true; } catch { return false; } },
     async open_url(url) { if (String(url).startsWith("https://")) window.open(url, "_blank", "noopener"); return true; },
     async open_sounds_folder() { return false; },
     async save_hotkeys(h) {

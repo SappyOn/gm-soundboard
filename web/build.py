@@ -3,7 +3,7 @@ import json, re, shutil, pathlib
 root = pathlib.Path(__file__).parent
 ui = root.parent / "desktop" / "ui"
 pub = root / "public"
-for f in ("app.js", "style.css"):
+for f in ("app.js", "style.css", "combat.js", "combat.css"):
     shutil.copy(ui / f, pub / f)
 starter = json.loads((root / "starter.json").read_text())
 js = (root / "src" / "webapi.js").read_text().replace("/*STARTER_JSON*/[]", json.dumps(starter, ensure_ascii=False))
