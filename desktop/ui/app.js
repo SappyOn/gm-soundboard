@@ -60,7 +60,7 @@ const active = () => S.presets.find((p) => p.id === S.activeId) || S.presets[0];
 const hk = () => S.settings.hotkeys;
 const REPEAT_ICON = { overlap: "⧉", restart: "↻", toggle: "⏻" };
 const REPEAT_TEXT = { overlap: "Overlap", restart: "Restart", toggle: "Start / stop" };
-const THEME_NAMES = { cyber: "Neon / Cyber", gothic: "Gothic / Blood", neutral: "Neutral" };
+const THEME_NAMES = { cyber: "Neon / Cyber", gothic: "Gothic / Blood", neutral: "Neutral", zine: "Zine / Red & Black", "night-market": "Night Market" };
 
 /* ------------------------------------------------------------------- boot */
 async function boot() {
@@ -469,7 +469,7 @@ function openBoardEditor() {
     <div class="field"><label>Board name</label><input class="input" id="bName" maxlength="32" value="${esc(p.name)}"></div>
     <div class="field"><label>Subtitle</label><input class="input" id="bSub" maxlength="60" value="${esc(p.subtitle)}" placeholder="e.g. Session 4 · the docks"></div>
     <div class="field"><label>Theme</label>
-      <div class="themes" id="bThemes">${["cyber", "gothic", "neutral"].map((t) =>
+      <div class="themes" id="bThemes">${Object.keys(THEME_NAMES).map((t) =>
         `<button class="theme-card" data-t="${t}"><div class="sw ${t}"></div><span>${THEME_NAMES[t]}</span></button>`).join("")}</div></div>
     <div class="actions">
       <button class="btn primary" id="bSave">Save</button>

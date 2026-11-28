@@ -9,7 +9,7 @@ from .paths import PRESETS_FILE, SETTINGS_FILE
 from .starter import build_starter_presets
 
 SLOTS = 12
-THEMES = ("cyber", "gothic", "neutral")
+THEMES = ("cyber", "gothic", "neutral", "zine", "night-market")
 TYPES = ("sfx", "loop")
 REPEATS = ("overlap", "restart", "toggle")
 

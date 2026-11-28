@@ -15,7 +15,7 @@
     active_preset: "night-city", master: 0.9, groups: { sfx: 0.9, ambient: 0.75 },
     hotkeys: DEFAULT_HOTKEYS, panic_fade: 700,
   };
-  const THEMES = ["cyber", "gothic", "neutral"];
+  const THEMES = ["cyber", "gothic", "neutral", "zine", "night-market"];
   const LS_PRESETS = "gmsb.presets.v1";
   const LS_SETTINGS = "gmsb.settings.v1";
   const clone = (x) => JSON.parse(JSON.stringify(x));

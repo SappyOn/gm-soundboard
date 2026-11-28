@@ -1,5 +1,6 @@
 /* ==========================================================================
-   GM Soundboard — themes: cyber (Night City), gothic (Elysium), neutral
+   GM Soundboard — themes: cyber (Night City), gothic (Elysium), neutral,
+   zine and night-market (palettes shared with CyberStore)
    ========================================================================== */
 
 :root {
@@ -76,6 +77,55 @@ body[data-theme="neutral"] {
   --track: 0.01em;
 }
 
+/* Palettes from CyberStore (the tokens.css of its zine and night-market themes). --accent-text is the
+   darker ink the store uses wherever the accent colours small text. */
+body[data-theme="zine"] {
+  --bg: #efeae0;
+  --bg2: #f7f3ea;
+  --panel: #f7f3ea;
+  --line: #0d0d0d;
+  --line-strong: #0d0d0d;
+  --text: #0d0d0d;
+  --muted: #5a554c;
+  --accent: #f21a10;
+  --accent-text: #b3100a;
+  --accent-ink: #0d0d0d;
+  --accent2: #b3100a;
+  --danger: #c4110a;
+  --pad-bg: #f7f3ea;
+  --pad-hover: #fffdf6;
+  --play-bg: rgba(242, 26, 16, 0.14);
+  --font: "Golos Text", "Segoe UI", system-ui, Arial, sans-serif;
+  --font-display: "Unbounded", "Golos Text", "Segoe UI Black", "Arial Black", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "Consolas", "Cascadia Mono", monospace;
+  --radius: 0px;
+  --case: uppercase;
+  --track: 0.02em;
+}
+
+body[data-theme="night-market"] {
+  --bg: #0a0b14;
+  --bg2: #12142a;
+  --panel: #12142a;
+  --line: #2a2e5c;
+  --line-strong: #3b4180;
+  --text: #e6e8ff;
+  --muted: #8f94c2;
+  --accent: #ff2e88;
+  --accent-ink: #0a0b14;
+  --accent2: #19e3ff;
+  --danger: #ff5a3c;
+  --pad-bg: #12142a;
+  --pad-hover: #1a1d3a;
+  --play-bg: rgba(255, 46, 136, 0.14);
+  --font: "Manrope", "Segoe UI", system-ui, Arial, sans-serif;
+  --font-display: "Exo 2", "Manrope", "Segoe UI Semibold", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", "Cascadia Mono", monospace;
+  --radius: 8px;
+  --case: none;
+  --track: 0.01em;
+}
+
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body {
@@ -107,6 +157,12 @@ body[data-theme="gothic"] {
     radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0.9), transparent 60%),
     var(--bg);
 }
+body[data-theme="night-market"] {
+  background:
+    radial-gradient(60vw 50vh at 0% 0%, rgba(255, 46, 136, 0.08), transparent 70%),
+    radial-gradient(60vw 50vh at 100% 100%, rgba(25, 227, 255, 0.07), transparent 70%),
+    var(--bg);
+}
 .fx-scan { display: none; }
 body[data-theme="cyber"] .fx-scan {
   display: block; position: fixed; inset: 0; pointer-events: none; z-index: 50;
@@ -126,7 +182,7 @@ body[data-theme="cyber"] .fx-scan {
   font-family: var(--font-display); font-size: 15px; letter-spacing: 0.18em;
   text-transform: uppercase; color: var(--muted);
 }
-.brand-text b { color: var(--accent); font-weight: 700; }
+.brand-text b { color: var(--accent-text, var(--accent)); font-weight: 700; }
 .brand-mark { width: 12px; height: 12px; background: var(--accent); }
 body[data-theme="cyber"] .brand-mark { clip-path: polygon(0 0, 100% 0, 100% 60%, 60% 100%, 0 100%); }
 body[data-theme="gothic"] .brand-mark { transform: rotate(45deg); width: 9px; height: 9px; }
@@ -175,7 +231,7 @@ body[data-theme="cyber"] .tab { clip-path: polygon(0 0, calc(100% - 9px) 0, 100%
   text-transform: var(--case); letter-spacing: var(--track);
 }
 .board-title p { margin: 6px 0 0; color: var(--muted); letter-spacing: 0.03em; }
-body[data-theme="cyber"] .board-title h1 { color: var(--accent); text-shadow: 2px 0 0 rgba(0, 240, 255, .35), -2px 0 0 rgba(255, 42, 77, .25); }
+body[data-theme="cyber"] .board-title h1 { color: var(--accent-text, var(--accent)); text-shadow: 2px 0 0 rgba(0, 240, 255, .35), -2px 0 0 rgba(255, 42, 77, .25); }
 body[data-theme="cyber"] .board-title p { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; }
 body[data-theme="gothic"] .board-title h1 { font-variant: small-caps; font-weight: 400; letter-spacing: .12em; font-size: 40px; }
 body[data-theme="gothic"] .board-title h1::after {
@@ -212,7 +268,7 @@ body.editing .edit-hint { display: block; }
 }
 .badge.loop { color: var(--accent2); border-color: color-mix(in srgb, var(--accent2) 40%, transparent); }
 .pad-mode { margin-left: auto; font-size: 13px; opacity: .7; }
-.pad-count { display: none; color: var(--accent); }
+.pad-count { display: none; color: var(--accent-text, var(--accent)); }
 .pad.multi .pad-count { display: inline; }
 .pad-name {
   font-family: var(--font-display); font-size: 20px; line-height: 1.1; margin: 8px 0;
@@ -269,7 +325,7 @@ body[data-theme="cyber"] .pad.playing {
   box-shadow: inset 0 0 0 1px var(--accent), inset 4px 0 0 var(--accent);
 }
 body[data-theme="cyber"] .pad.playing .pad-name { animation: glitch 2.8s infinite steps(1); }
-body[data-theme="cyber"] .pad.playing .pad-num { color: var(--accent); }
+body[data-theme="cyber"] .pad.playing .pad-num { color: var(--accent-text, var(--accent)); }
 @keyframes glitch {
   0%, 88%, 100% { text-shadow: none; transform: none; }
   90% { text-shadow: 2px 0 var(--accent2), -2px 0 var(--danger); transform: translateX(1px); }
@@ -333,7 +389,7 @@ body[data-theme="gothic"] input[type="range"]::-webkit-slider-thumb { transform:
 .pill.ok::before { color: #3ddc84; }
 .pill.warn { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
 .now { color: var(--muted); font-size: 12px; min-width: 90px; font-family: var(--font-mono); }
-.now.live { color: var(--accent); }
+.now.live { color: var(--accent-text, var(--accent)); }
 
 .panic {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -353,6 +409,7 @@ body[data-theme="cyber"] .panic { clip-path: polygon(10px 0, 100% 0, 100% calc(1
   transform: translateX(105%); transition: transform 200ms ease; display: flex; flex-direction: column;
   box-shadow: -20px 0 60px rgba(0, 0, 0, .5);
 }
+.drawer:not(.open) { box-shadow: none; } /* the closed drawer must not cast a shadow onto light themes */
 .drawer.open { transform: none; }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
 .drawer-head h2 { margin: 0; font-family: var(--font-display); font-size: 18px; text-transform: var(--case); letter-spacing: var(--track); }
@@ -372,7 +429,7 @@ body[data-theme="cyber"] .panic { clip-path: polygon(10px 0, 100% 0, 100% calc(1
 .field > label, .section-title {
   display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; margin-bottom: 7px;
 }
-.section-title { font-size: 12px; color: var(--accent); margin: 4px 0 12px; }
+.section-title { font-size: 12px; color: var(--accent-text, var(--accent)); margin: 4px 0 12px; }
 .section { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
 .section:last-child { border-bottom: 0; margin-bottom: 0; }
 .input {
@@ -406,6 +463,8 @@ body[data-theme="cyber"] .panic { clip-path: polygon(10px 0, 100% 0, 100% calc(1
 .theme-card .sw.cyber { background: linear-gradient(90deg, #07080b 0 45%, #fcee0a 45% 75%, #00f0ff 75%); clip-path: polygon(0 0, 88% 0, 100% 30%, 100% 100%, 0 100%); }
 .theme-card .sw.gothic { background: linear-gradient(90deg, #090606 0 45%, #b3121f 45% 75%, #eadfcc 75%); }
 .theme-card .sw.neutral { background: linear-gradient(90deg, #0f1115 0 45%, #6aa6ff 45% 75%, #9fe3c4 75%); border-radius: 6px; }
+.theme-card .sw.zine { background: linear-gradient(90deg, #efeae0 0 45%, #f21a10 45% 75%, #0d0d0d 75%); box-shadow: inset 0 0 0 1px #0d0d0d; }
+.theme-card .sw.night-market { background: linear-gradient(90deg, #0a0b14 0 45%, #ff2e88 45% 75%, #19e3ff 75%); border-radius: 6px; }
 .theme-card span { font-size: 12px; }
 
 .hk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -416,7 +475,7 @@ body[data-theme="cyber"] .panic { clip-path: polygon(10px 0, 100% 0, 100% calc(1
 .hk small { color: var(--muted); font-family: var(--font-mono); font-size: 10px; }
 .hk button.cap { border: 0; background: transparent; font-family: var(--font-mono); font-size: 13px; padding: 2px 4px; min-width: 44px; text-align: right; }
 .hk.listening { border-color: var(--accent); }
-.hk.listening button.cap { color: var(--accent); }
+.hk.listening button.cap { color: var(--accent-text, var(--accent)); }
 .hk.err { border-color: var(--danger); }
 .hk .x { border: 0; background: transparent; color: var(--muted); font-size: 11px; padding: 0 2px; }
 .errors { color: var(--danger); font-size: 12px; margin-top: 10px; line-height: 1.5; }
