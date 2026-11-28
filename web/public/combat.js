@@ -44,9 +44,19 @@
     { id: "h-sniper", name: "Hardened Sniper", tier: 3, hard: 1, src: "hmb", s: [7, 8, 8, 4, 7, 8, 6, 6, 4], hp: 45, ds: 6, sp: 11, armor: "Armour: check the PDF", w: [["Excellent Quality Sniper Rifle w/ Scope", "5d6"]], skills: "Athletics 10, Brawling 10, Concentration 10, Evasion 16, Perception 15, Shoulder Arms 16. Combat Awareness 6", gear: "Armor-piercing ammo x16, cybereyes x2 (low light / IR / UV, targeting scope), disposable cellphone", v: 1 },
   ];
 
+  // attack base (STAT + skill) for each pregen weapon; null = unknown
+  const ATK = {
+    booster:[null,11],
+    'h-bodyguard':[10,13],'h-booster':[12,12],'h-roadganger':[10,12],'h-secop':[12,12],
+    'h-net-ap':[12],'h-net-prog':[12],'h-recl-l':[14,14],'h-recl-t':[12,14],'h-seco-r':[12,12],'h-seco-s':[10],
+    'h-assassin':[16,16],'h-execprot':[16],'h-militech':[16,16,16],'h-outrider':[16,16],'h-pyro':[16,16],'h-sniper':[16]
+  };
+  PRESETS.forEach((p) => { const a = ATK[p.id]; p.w.forEach((w, i) => { w[2] = a && a[i] != null ? a[i] : null; }); });
+  PRESETS.find((p) => p.id === "cyberpsycho").np = 1; // pain editor: no wound penalties
+
   /* ------------------------------------------------------------------ state */
   const LS_KEY = "gmsb.combat.v1";
-  let S = { enc: [], round: 1, turn: null, custom: {}, log: [], mook: true, seq: 1, view: "sounds" };
+  let S = { enc: [], round: 1, turn: null, custom: {}, log: [], mook: true, atk: true, seq: 1, view: "sounds" };
   let loaded = false;
   let undo = [];
   const openCards = new Set();
@@ -148,14 +158,31 @@
     }
     render();
   }
+  function weaponBase(c, i) {
+    let b = c.w[i][2];
+    if (b == null && c.pid) { const p = byId(c.pid); if (p && p.w && p.w[i] && p.w[i][0] === c.w[i][0]) b = p.w[i][2]; }
+    return b == null ? null : b;
+  }
+  function attackText(c, i) {
+    const base = weaponBase(c, i), p = c.pid ? byId(c.pid) : null, r = d(10);
+    let x = 0, tag = "";
+    if (r === 10) { x = d(10); tag = `, critical success +${x}`; } else if (r === 1) { x = -d(10); tag = `, critical failure ${x}`; }
+    const pen = p && p.np ? 0 : c.hp < 1 ? -4 : c.hp < half(c.max) ? -2 : 0;
+    const tot = (base || 0) + r + x + pen;
+    return `to hit — <b>${tot}</b> <span class="cb-dim">(${base != null ? "base " + base + " + " + r : "no base set, 1d10: " + r}${tag}${pen ? ", wounds " + pen : ""})</span>`;
+  }
   function rollWeapon(c, i) {
     const [name, dmg] = c.w[i];
     const m = /^(\d+)d(\d+)$/i.exec(String(dmg).trim());
-    if (!m) { log(`${esc(c.name)}: ${esc(name)} ${esc(dmg)}`); render(); return; }
-    const rolls = Array.from({ length: +m[1] }, () => d(+m[2]));
-    const sum = rolls.reduce((a, b) => a + b, 0);
-    const crit = +m[2] === 6 && rolls.filter((x) => x === 6).length >= 2;
-    log(`<b>${esc(c.name)}</b> — ${esc(name)}: <b>${sum}</b> <span class="cb-dim">[${rolls.join(" ")}]</span>` +
+    const atk = S.atk !== false ? attackText(c, i) : "";
+    let dmgText = "", crit = false;
+    if (m) {
+      const rolls = Array.from({ length: +m[1] }, () => d(+m[2]));
+      const sum = rolls.reduce((a, b) => a + b, 0);
+      crit = +m[2] === 6 && rolls.filter((x) => x === 6).length >= 2;
+      dmgText = `damage <b>${sum}</b> <span class="cb-dim">[${rolls.join(" ")}]</span>`;
+    }
+    log(`<b>${esc(c.name)}</b> — ${esc(name)}: ` + [atk, dmgText].filter(Boolean).join(", ") +
       (crit ? ' <span class="cb-crit">CRIT: critical injury, +5 damage past armour</span>' : ""));
     render();
   }
@@ -232,7 +259,7 @@
       <details class="cb-more" data-more="${c.uid}" ${openCards.has(c.uid) ? "open" : ""}><summary>Stat block, weapons, notes</summary>
         <div class="cb-stats">${SN.map((n, i) => `<span><b>${n}</b> ${s[i] ?? "—"}</span>`).join("")}<span><b>DS</b> ${c.ds}</span></div>
         ${c.armor ? `<p>Armour: <b>${esc(c.armor)}</b></p>` : ""}
-        <div class="cb-wpn">${c.w.map((w, i) => `<button class="btn small" data-w="${c.uid}" data-i="${i}" title="Roll damage">${esc(w[0])} <b>${esc(w[1])}</b></button>`).join("")}</div>
+        <div class="cb-wpn">${c.w.map((w, i) => `<button class="btn small" data-w="${c.uid}" data-i="${i}" title="Roll to hit and damage">${esc(w[0])} <b>${esc(w[1])}</b>${weaponBase(c, i) != null ? ` · hit <b>+${weaponBase(c, i)}</b>` : ""}</button>`).join("")}</div>
         <p>Skill bases: <b>${esc(c.skills) || "— add from the book with ✎ in the pregen list"}</b></p>
         ${c.gear ? `<p>Cyberware and gear: <b>${esc(c.gear)}</b></p>` : ""}
         <textarea data-note="${c.uid}" placeholder="Notes: critical injuries, conditions, cover…" aria-label="Notes">${esc(c.note)}</textarea>
@@ -243,6 +270,7 @@
     save();
     $("cbRound").textContent = S.round;
     $("cbMook").checked = S.mook;
+    $("cbAtk").checked = S.atk !== false;
     $("cbUndo").disabled = !undo.length;
     const list = S.enc.some((c) => c.init != null) ? order() : S.enc;
     $("cbEnc").innerHTML = list.map(card).join("") || '<div class="cb-empty">No one in the fight yet. Add enemies from the pregen list with “+1” or “+3”.</div>';
@@ -280,7 +308,7 @@
       f.name.value = p.name; f.tier.value = p.tier; f.hp.value = p.hp; f.ds.value = p.ds ?? "";
       f.sph.value = p.sph != null ? p.sph : p.sp ?? ""; f.spb.value = p.spb != null ? p.spb : p.sp ?? "";
       f.ref.value = s[1] ?? ""; f.dex.value = s[2] ?? ""; f.move.value = s[6] ?? ""; f.body.value = s[7] ?? "";
-      f.weapons.value = (p.w || []).map((w) => w.join(" ")).join("; ");
+      f.weapons.value = (p.w || []).map((w) => w[0] + " " + w[1] + (w[2] != null ? " +" + w[2] : "")).join("; ");
       f.skills.value = p.skills || ""; f.gear.value = p.gear || "";
     }
     $("cbDlg").showModal();
@@ -292,8 +320,8 @@
     const s = old && old.s ? old.s.slice() : Array(9).fill(null);
     s[1] = n("ref"); s[2] = n("dex"); s[6] = n("move"); s[7] = n("body");
     const w = f.weapons.value.split(";").map((x) => x.trim()).filter(Boolean).map((x) => {
-      const m = /^(.*?)[\s,]+(\d+d\d+)$/i.exec(x);
-      return m ? [m[1], m[2]] : [x, ""];
+      const m = /^(.*?)[\s,]+(\d+d\d+)(?:\s*\+\s*(\d+))?$/i.exec(x);
+      return m ? [m[1], m[2], m[3] != null ? +m[3] : null] : [x, "", null];
     });
     const id = editing || "my-" + Date.now();
     S.custom[id] = {
@@ -314,6 +342,7 @@
     <span class="cb-spacer"></span>
     <button class="btn" id="cbAddPc">+ Player</button>
     <label class="cb-check"><input type="checkbox" id="cbMook"> Mooks die at 0 HP</label>
+    <label class="cb-check"><input type="checkbox" id="cbAtk"> Roll to hit with damage</label>
     <button class="btn ghost" id="cbClear">Clear fight</button>
   </div>
   <div class="cb-wrap">
@@ -327,7 +356,7 @@
     <div class="cb-main">
       <div id="cbEnc" class="cb-grid"></div>
       <section class="cb-log"><h2>Log</h2><ol id="cbLog"></ol></section>
-      <p class="cb-foot">Armour: when damage gets through, that location's SP drops by 1 (armor-piercing: by 2). A head hit doubles the damage that got through. Seriously wounded (under half HP): -2 to actions. Mortally wounded (under 1 HP): -4 to actions, -6 MOVE, death save every turn.</p>
+      <p class="cb-foot">Armour: when damage gets through, that location's SP drops by 1 (armor-piercing: by 2). A head hit doubles the damage that got through. To hit: base (STAT + skill) + 1d10; a 10 adds another 1d10, a 1 subtracts 1d10; wound penalties are applied. Seriously wounded (under half HP): -2 to actions. Mortally wounded (under 1 HP): -4 to actions, -6 MOVE, death save every turn.</p>
     </div>
   </div>
   <dialog id="cbDlg" class="cb-dlg">
@@ -344,7 +373,7 @@
         <label>DEX<input name="dex" type="number" min="0"></label>
         <label>MOVE<input name="move" type="number" min="0"></label>
         <label>BODY<input name="body" type="number" min="0"></label>
-        <label class="w4">Weapons, separated by “;” (e.g. “Very Heavy Pistol 4d6; Rippers 2d6”)<input name="weapons"></label>
+        <label class="w4">Weapons, separated by “;”. An attack base can follow the damage: “Very Heavy Pistol 4d6 +10; Rippers 2d6 +11”<input name="weapons"></label>
         <label class="w4">Skill bases<input name="skills" placeholder="Evasion 7, Handgun 10…"></label>
         <label class="w4">Cyberware and gear<textarea name="gear" rows="2"></textarea></label>
       </div>
@@ -411,6 +440,7 @@
     $("cbNext").addEventListener("click", nextTurn);
     $("cbUndo").addEventListener("click", () => { const j = undo.pop(); if (!j) return; Object.assign(S, JSON.parse(j)); log("Last action undone"); render(); });
     $("cbMook").addEventListener("change", (e) => { S.mook = e.target.checked; save(); });
+    $("cbAtk").addEventListener("change", (e) => { S.atk = e.target.checked; save(); });
     let armed = false;
     $("cbClear").addEventListener("click", () => {
       const b = $("cbClear");
