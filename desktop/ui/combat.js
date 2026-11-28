@@ -44,14 +44,12 @@
     { id: "h-sniper", name: "Hardened Sniper", tier: 3, hard: 1, src: "hmb", s: [7, 8, 8, 4, 7, 8, 6, 6, 4], hp: 45, ds: 6, sp: 11, armor: "Armour: check the PDF", w: [["Excellent Quality Sniper Rifle w/ Scope", "5d6"]], skills: "Athletics 10, Brawling 10, Concentration 10, Evasion 16, Perception 15, Shoulder Arms 16. Combat Awareness 6", gear: "Armor-piercing ammo x16, cybereyes x2 (low light / IR / UV, targeting scope), disposable cellphone", v: 1 },
   ];
 
-  // attack base (STAT + skill) for each pregen weapon; null = unknown
-  const ATK = {
-    booster:[null,11],
-    'h-bodyguard':[10,13],'h-booster':[12,12],'h-roadganger':[10,12],'h-secop':[12,12],
-    'h-net-ap':[12],'h-net-prog':[12],'h-recl-l':[14,14],'h-recl-t':[12,14],'h-seco-r':[12,12],'h-seco-s':[10],
-    'h-assassin':[16,16],'h-execprot':[16],'h-militech':[16,16,16],'h-outrider':[16,16],'h-pyro':[16,16],'h-sniper':[16]
-  };
-  PRESETS.forEach((p) => { const a = ATK[p.id]; p.w.forEach((w, i) => { w[2] = a && a[i] != null ? a[i] : null; }); });
+  // weapon skill per pregen weapon, printed skill bases, stat patches
+  const FIX={"bodyguard":{"t":[["shoulder"],["handgun"]],"sk":{"handgun":10,"shoulder":10,"brawl":11,"evasion":7},"skills":"Athletics 9, Brawling 11, Evasion 7, Handgun 10, Shoulder Arms 10, Perception 9"},"booster":{"t":[["handgun"],["melee"]],"sk":{"handgun":12,"melee":11,"brawl":9,"evasion":7},"skills":"Athletics 9, Brawling 9, Evasion 7, Handgun 12, Melee Weapon 11, Perception 6, Resist Torture/Drugs 4, Stealth 7"},"roadganger":{"t":[["handgun"],["archery"],["melee"]],"sk":{"handgun":10,"archery":10,"brawl":6,"evasion":6},"skills":"Archery 10, Athletics 10, Brawling 6, Evasion 6, Handgun 10, Drive Land Vehicle 12"},"secop":{"t":[["shoulder"],["handgun"]],"sk":{"autofire":10},"add":[["Rifle autofire (damage x amount over the DV, up to x4)","2d6","autofire"]]},"netrunner":{"t":[["handgun"]],"sk":{},"s":{"0":7,"1":5,"2":4,"3":7,"4":4,"5":4,"6":5,"8":4}},"reclaimer":{"t":[["shoulder"],["handgun"],["melee"]],"sk":{"shoulder":10,"handgun":10,"melee":10,"brawl":8,"evasion":8},"skills":"Evasion 8, Brawling 8, Melee Weapon 10, Handgun 10, Shoulder Arms 10, Perception 8, Athletics 12, Resist Torture/Drugs 10, Stealth 10"},"secofficer":{"t":[["shoulder"],["handgun"]],"sk":{"shoulder":8,"melee":8},"skills":"Melee Weapon 8, Shoulder Arms 8, Perception 6, Resist Torture/Drugs 10 (with the armour penalty)"},"outrider":{"t":[["shoulder"],["handgun"],["melee"]],"sk":{"shoulder":14,"handgun":14,"melee":12,"evasion":14},"skills":"Evasion 14, Handgun 14, Melee Weapon 12, Shoulder Arms 14, Perception 14, Resist Torture/Drugs 12, Stealth 12"},"pyro":{"t":[["heavy"],["handgun"],["melee"]],"sk":{"heavy":14,"handgun":14,"melee":11,"brawl":8,"evasion":11},"s":{"1":8,"2":8},"skills":"Heavy Weapons 14, Handgun 14, Melee Weapon 11, Evasion 11, Brawling 8 (estimate, check against the book)"},"cyberpsycho":{"t":[["heavy"],["handgun"],["melee"],["melee"]],"sk":{"heavy":14,"handgun":12,"autofire":14,"melee":17,"brawl":15,"evasion":13},"s":{"1":8,"2":8},"skills":"Heavy Weapons 14, Handgun 12, Autofire 14, Melee Weapon 17, Brawling 15, Evasion 13 (estimate, check against the book)","add":[["SMG autofire (damage x amount over the DV, up to x3)","2d6","autofire"]]},"h-bodyguard":{"t":[["shoulder"],["brawl"]],"sk":{"shoulder":10,"brawl":13,"evasion":8}},"h-booster":{"t":[["handgun"],["melee"]],"sk":{"handgun":12,"melee":12,"brawl":9,"evasion":7}},"h-roadganger":{"t":[["handgun"],["melee"]],"sk":{"handgun":10,"melee":12,"brawl":8,"evasion":11}},"h-secop":{"t":[["shoulder"],["handgun"]],"sk":{"autofire":14,"handgun":12,"shoulder":12,"melee":6,"brawl":8,"evasion":6},"add":[["Rifle autofire (damage x amount over the DV, up to x4)","2d6","autofire"]]},"h-net-ap":{"t":[["handgun"]],"sk":{"handgun":12,"brawl":6,"evasion":10}},"h-net-prog":{"t":[["handgun"]],"sk":{"handgun":12,"brawl":6,"evasion":10}},"h-recl-l":{"t":[["shoulder"],["melee"]],"sk":{"melee":14,"shoulder":14,"brawl":8,"evasion":12}},"h-recl-t":{"t":[["heavy"],["melee"]],"sk":{"melee":14,"handgun":14,"heavy":12,"brawl":8,"evasion":12}},"h-seco-r":{"t":[["shoulder"],["shoulder"]],"sk":{"handgun":12,"shoulder":12,"autofire":12,"brawl":12,"evasion":10},"add":[["Rifle autofire (damage x amount over the DV, up to x4)","2d6","autofire"]]},"h-seco-s":{"t":[["handgun"]],"sk":{"handgun":10,"autofire":12,"brawl":10,"evasion":8},"add":[["SMG autofire (damage x amount over the DV, up to x3)","2d6","autofire"]]},"h-assassin":{"t":[["melee",1],["martial"]],"sk":{"melee":16,"martial":16,"brawl":16,"evasion":16}},"h-execprot":{"t":[["martial"]],"sk":{"martial":16,"brawl":16,"evasion":14}},"h-militech":{"t":[["shoulder"],["shoulder"],["handgun"]],"sk":{"handgun":16,"shoulder":16,"brawl":16,"evasion":16}},"h-outrider":{"t":[["shoulder"],["melee",1]],"sk":{"autofire":16,"shoulder":16,"melee":16,"brawl":16,"evasion":16},"add":[["Rifle autofire (damage x amount over the DV, up to x4)","2d6","autofire"]]},"h-pyro":{"t":[["heavy",1],["heavy"]],"sk":{"heavy":16,"brawl":16,"evasion":16}},"h-sniper":{"t":[["shoulder",1]],"sk":{"shoulder":16,"brawl":10,"evasion":16}}};
+  PRESETS.forEach(p=>{const f=FIX[p.id];if(!f)return;
+    p.w.forEach((w,i)=>{const t=f.t[i]||[];w[2]=t[0]||null;w[3]=t[1]||0});
+    (f.add||[]).forEach(a=>p.w.push([a[0],a[1],a[2],0]));
+    p.sk=f.sk;if(f.s)for(const k in f.s)p.s[k]=f.s[k];if(f.skills)p.skills=f.skills});
   PRESETS.find((p) => p.id === "cyberpsycho").np = 1; // pain editor: no wound penalties
 
   /* ------------------------------------------------------------------ state */
@@ -141,7 +139,8 @@
     let abl = 0;
     if (thr > 0 && mode !== "ignore" && sp > 0) { abl = Math.min(sp, mode === "ap" ? 2 : 1); c[key] = sp - abl; }
     c.hp -= thr;
-    log(`<b>${esc(c.name)}</b>: hit ${raw} (${loc === "h" ? "head" : "body"}, SP ${eff}) → <b>-${thr} HP</b>` +
+    const past = Math.max(0, raw - eff);
+    log(`<b>${esc(c.name)}</b>: ${raw} to the ${loc === "h" ? "head" : "body"} − SP ${eff} = ${past} through` + (loc === "h" && past ? " ×2 for the head" : "") + ` → <b>-${thr} HP</b>` +
       (abl ? `, armour ${sp}→${sp - abl}` : "") + (thr === 0 ? " — did not penetrate" : ""));
     after(c);
     render();
@@ -158,34 +157,44 @@
     }
     render();
   }
-  function weaponBase(c, i) {
-    let b = c.w[i][2];
-    if (b == null && c.pid) { const p = byId(c.pid); if (p && p.w && p.w[i] && p.w[i][0] === c.w[i][0]) b = p.w[i][2]; }
-    return b == null ? null : b;
+  const REFK=['handgun','shoulder','heavy','archery','autofire'];
+  const SKN={handgun:'Handgun',shoulder:'Shoulder Arms',heavy:'Heavy Weapons',archery:'Archery',autofire:'Autofire',melee:'Melee Weapon',brawl:'Brawling',martial:'Martial Arts',evasion:'Evasion'};
+  const MELEE_RE=/холодн|ніж|меч|катан|ріпер|вулвер|кіберзм|бійк|кулак|бойов|бит|melee|knife|sword|katana|ripper|wolver|snake|brawl|martial|claw|club/i;
+  // Attack base by the rules: ranged = REF + weapon skill, melee = DEX + weapon skill.
+  // The stat blocks print that sum as a "skill base"; with no skill only the STAT counts.
+  function baseFor(s,sk,t,q){
+    const ranged=REFK.includes(t),stat=ranged?'REF':'DEX',sv=(s||[])[ranged?1:2],b=sk?sk[t]:null;
+    if(b!=null)return{base:b+q,why:stat+' + '+SKN[t]+(q?' +1 quality':'')};
+    if(sv!=null)return{base:sv+q,why:'only '+stat+', no skill'+(q?' +1 quality':'')};
+    return{base:null,why:'no base set'};
   }
-  function attackText(c, i) {
-    const base = weaponBase(c, i), p = c.pid ? byId(c.pid) : null, r = d(10);
-    let x = 0, tag = "";
-    if (r === 10) { x = d(10); tag = `, critical success +${x}`; } else if (r === 1) { x = -d(10); tag = `, critical failure ${x}`; }
-    const pen = p && p.np ? 0 : c.hp < 1 ? -4 : c.hp < half(c.max) ? -2 : 0;
-    const tot = (base || 0) + r + x + pen;
-    return `to hit — <b>${tot}</b> <span class="cb-dim">(${base != null ? "base " + base + " + " + r : "no base set, 1d10: " + r}${tag}${pen ? ", wounds " + pen : ""})</span>`;
+  function wInfo(holder,p,i){
+    const w=holder.w[i];let t=w[2],q=w[3]||0;
+    if(t==null&&p&&p!==holder&&p.w&&p.w[i]&&p.w[i][0]===w[0]){t=p.w[i][2];q=p.w[i][3]||0}
+    if(typeof t==='number')return{base:t,why:'set by hand',t:null};
+    if(t==null)t=MELEE_RE.test(w[0])?'melee':'handgun';
+    const r=baseFor(holder.s,p&&p.sk,t,q);r.t=t;return r;
   }
-  function rollWeapon(c, i) {
-    const [name, dmg] = c.w[i];
-    const m = /^(\d+)d(\d+)$/i.exec(String(dmg).trim());
-    const atk = S.atk !== false ? attackText(c, i) : "";
-    let dmgText = "", crit = false;
-    if (m) {
-      const rolls = Array.from({ length: +m[1] }, () => d(+m[2]));
-      const sum = rolls.reduce((a, b) => a + b, 0);
-      crit = +m[2] === 6 && rolls.filter((x) => x === 6).length >= 2;
-      dmgText = `damage <b>${sum}</b> <span class="cb-dim">[${rolls.join(" ")}]</span>`;
-    }
-    log(`<b>${esc(c.name)}</b> — ${esc(name)}: ` + [atk, dmgText].filter(Boolean).join(", ") +
-      (crit ? ' <span class="cb-crit">CRIT: critical injury, +5 damage past armour</span>' : ""));
+  const cInfo=(c,i)=>wInfo(c,c.pid?byId(c.pid):null,i);
+  function evInfo(c){const p=c.pid?byId(c.pid):null;return baseFor(c.s,p&&p.sk,'evasion',0)}
+  function d10x(){const r=d(10);let x=0,tag='';if(r===10){x=d(10);tag=', critical success +'+x}else if(r===1){x=-d(10);tag=', critical failure '+x}return{r,x,tag}}
+  function woundPen(c){const p=c.pid?byId(c.pid):null;return p&&p.np?0:c.hp<1?-4:c.hp<half(c.max)?-2:0}
+  function checkText(c,label,info){
+    const k=d10x(),pen=woundPen(c),tot=(info.base||0)+k.r+k.x+pen;
+    return label+' — <b>'+tot+'</b> <span class="cb-dim">('+(info.base!=null?'base '+info.base+': ':'')+info.why+'; die '+k.r+k.tag+(pen?', wounds '+pen:'')+')</span>';
+  }
+  function rollWeapon(c,i){
+    const [n,dm]=c.w[i];const m=/^(\d+)d(\d+)$/i.exec(String(dm).trim());
+    const info=cInfo(c,i);
+    const atk=S.atk!==false?checkText(c,'to hit',info):'';
+    let dmg='',crit=false;
+    if(m){const rolls=Array.from({length:+m[1]},()=>d(+m[2]));const sum=rolls.reduce((a,b)=>a+b,0);
+      crit=info.t!=='autofire'&&+m[2]===6&&rolls.filter(x=>x===6).length>=2;
+      dmg='damage <b>'+sum+'</b> <span class="cb-dim">['+rolls.join(' ')+']</span>'}
+    log('<b>'+esc(c.name)+'</b> — '+esc(n)+': '+[atk,dmg].filter(Boolean).join(', ')+(crit?' <span class="cb-crit">CRIT: critical injury, +5 damage past armour</span>':''));
     render();
   }
+  function rollEvasion(c){log('<b>'+esc(c.name)+'</b>: '+checkText(c,'evasion',evInfo(c)));render()}
   const order = () => S.enc.slice().sort((a, b) => (b.init ?? -99) - (a.init ?? -99));
   function rollInit() {
     snap();
@@ -259,7 +268,7 @@
       <details class="cb-more" data-more="${c.uid}" ${openCards.has(c.uid) ? "open" : ""}><summary>Stat block, weapons, notes</summary>
         <div class="cb-stats">${SN.map((n, i) => `<span><b>${n}</b> ${s[i] ?? "—"}</span>`).join("")}<span><b>DS</b> ${c.ds}</span></div>
         ${c.armor ? `<p>Armour: <b>${esc(c.armor)}</b></p>` : ""}
-        <div class="cb-wpn">${c.w.map((w, i) => `<button class="btn small" data-w="${c.uid}" data-i="${i}" title="Roll to hit and damage">${esc(w[0])} <b>${esc(w[1])}</b>${weaponBase(c, i) != null ? ` · hit <b>+${weaponBase(c, i)}</b>` : ""}</button>`).join("")}</div>
+        <div class="cb-wpn">${c.w.map((w, i) => `<button class="btn small" data-w="${c.uid}" data-i="${i}" title="${esc(cInfo(c, i).why)}">${esc(w[0])} <b>${esc(w[1])}</b>${cInfo(c, i).base != null ? ` · hit <b>+${cInfo(c, i).base}</b>` : ""}</button>`).join("")}<button class="btn small" data-ev="${c.uid}" title="${esc(evInfo(c).why)}">Evasion${evInfo(c).base != null ? ` <b>+${evInfo(c).base}</b>` : ""}</button></div>
         <p>Skill bases: <b>${esc(c.skills) || "— add from the book with ✎ in the pregen list"}</b></p>
         ${c.gear ? `<p>Cyberware and gear: <b>${esc(c.gear)}</b></p>` : ""}
         <textarea data-note="${c.uid}" placeholder="Notes: critical injuries, conditions, cover…" aria-label="Notes">${esc(c.note)}</textarea>
@@ -324,7 +333,7 @@
       f.name.value = p.name; f.tier.value = p.tier; f.hp.value = p.hp; f.ds.value = p.ds ?? "";
       f.sph.value = p.sph != null ? p.sph : p.sp ?? ""; f.spb.value = p.spb != null ? p.spb : p.sp ?? "";
       f.ref.value = s[1] ?? ""; f.dex.value = s[2] ?? ""; f.move.value = s[6] ?? ""; f.body.value = s[7] ?? "";
-      f.weapons.value = (p.w || []).map((w) => w[0] + " " + w[1] + (w[2] != null ? " +" + w[2] : "")).join("; ");
+      f.weapons.value = (p.w || []).map((w, i) => { const b = wInfo(p, p, i).base; return w[0] + " " + w[1] + (b != null ? " +" + b : ""); }).join("; ");
       f.skills.value = p.skills || ""; f.gear.value = p.gear || "";
     }
     $("cbDlg").showModal();
@@ -341,7 +350,7 @@
     });
     const id = editing || "my-" + Date.now();
     S.custom[id] = {
-      id, name: f.name.value.trim(), tier: +f.tier.value, hard: old ? old.hard : 0, src: old ? old.src : "my", s,
+      id, name: f.name.value.trim(), tier: +f.tier.value, hard: old ? old.hard : 0, src: old ? old.src : "my", s, sk: old ? old.sk : undefined, np: old ? old.np : 0,
       hp: n("hp") || 1, ds: n("ds") ?? (n("body") || 0), sph: n("sph") || 0, spb: n("spb") || 0,
       armor: old ? old.armor : "", w, skills: f.skills.value.trim(), gear: f.gear.value.trim(),
     };
@@ -372,7 +381,7 @@
     <div class="cb-main">
       <div id="cbEnc" class="cb-grid"></div>
       <section class="cb-log"><h2>Log</h2><ol id="cbLog"></ol></section>
-      <p class="cb-foot">Armour: when damage gets through, that location's SP drops by 1 (armor-piercing: by 2). A head hit doubles the damage that got through. To hit: base (STAT + skill) + 1d10; a 10 adds another 1d10, a 1 subtracts 1d10; wound penalties are applied. Seriously wounded (under half HP): -2 to actions. Mortally wounded (under 1 HP): -4 to actions, -6 MOVE, death save every turn.</p>
+      <p class="cb-foot">Armour: when damage gets through, that location's SP drops by 1 (armor-piercing: by 2). A head hit doubles the damage that got through. To hit: ranged is REF + weapon skill, melee is DEX + weapon skill; with no skill only the STAT. The base gets + 1d10; a 10 adds another 1d10, a 1 subtracts 1d10; wound penalties are applied. Seriously wounded (under half HP): -2 to actions. Mortally wounded (under 1 HP): -4 to actions, -6 MOVE, death save every turn.</p>
     </div>
   </div>
   <dialog id="cbDlg" class="cb-dlg">
@@ -422,6 +431,7 @@
       if (D.sp) { const c = find(D.sp); snap(); c[D.k] = Math.max(0, c[D.k] + +D.d); return render(); }
       if (D.ds) return deathSave(find(D.ds));
       if (D.w) return rollWeapon(find(D.w), +D.i);
+      if (D.ev) return rollEvasion(find(D.ev));
       if (D.full) { const c = find(D.full); snap(); c.hp = c.max; c.sph = c.sph0; c.spb = c.spb0; c.pen = 0; c.dead = false; return render(); }
       if (D.dup) { const c = find(D.dup); snap(); const n = JSON.parse(JSON.stringify(c)); n.uid = S.seq++; n.name = c.name + " (copy)"; S.enc.push(n); return render(); }
       if (D.kill) { const c = find(D.kill); snap(); c.dead = !c.dead; if (!c.dead && c.hp < 1) c.hp = 1; return render(); }
