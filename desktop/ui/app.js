@@ -565,6 +565,7 @@ function openSettings() {
       <div class="row"><button class="btn small" id="sFolder">Open sounds folder</button></div>
       <p class="hint">Boards are saved in <code>presets.json</code>, settings in <code>settings.json</code> next to the program. Copy the whole folder to move everything to another PC.</p>
     </div>`}`;
+  document.dispatchEvent(new CustomEvent("gmsb:settings", { detail: $("modalBody") })); // lets add-on views append their own section
   paintHotkeys();
   $("sMods").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;

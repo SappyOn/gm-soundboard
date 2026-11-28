@@ -56,7 +56,7 @@
 
   /* ------------------------------------------------------------------ state */
   const LS_KEY = "gmsb.combat.v1";
-  let S = { enc: [], round: 1, turn: null, custom: {}, log: [], mook: true, atk: true, seq: 1, view: "sounds" };
+  let S = { enc: [], round: 1, turn: null, custom: {}, log: [], mook: true, atk: true, seq: 1, view: "sounds", enabled: false };
   let loaded = false;
   let undo = [];
   const openCards = new Set();
@@ -92,7 +92,7 @@
       else adopt(localStorage.getItem(LS_KEY));
     } catch { /* nothing saved */ }
     loaded = true;
-    setView(S.view === "combat" ? "combat" : "sounds", true);
+    applyEnabled(true);
     render();
   }
 
@@ -293,6 +293,22 @@
     if (!silent) save();
   }
 
+  // The tracker is opt-in: the Combat button only exists once it is switched on in Settings.
+  function applyEnabled(silent) {
+    const on = S.enabled === true;
+    $("btnCombat").hidden = !on;
+    setView(on && S.view === "combat" ? "combat" : "sounds", silent);
+  }
+  function settingsSection(body) {
+    const sec = document.createElement("div");
+    sec.className = "section";
+    sec.innerHTML = `<div class="section-title">Combat tracker</div>
+      <label class="cb-check cb-setting"><input type="checkbox" id="sCombat"${S.enabled === true ? " checked" : ""}> Show the Combat tracker (Cyberpunk RED)</label>
+      <p class="hint">Adds a Combat button to the top bar: enemy pregens, HP and armour tracking, initiative and attack rolls. Sounds and hotkeys keep working while it is open.</p>`;
+    body.appendChild(sec);
+    sec.querySelector("#sCombat").addEventListener("change", (e) => { S.enabled = e.target.checked; applyEnabled(); });
+  }
+
   /* ------------------------------------------------------------------ pregen editor */
   let editing = null;
   function editPreset(id) {
@@ -460,6 +476,7 @@
       render();
     });
     $("btnCombat").addEventListener("click", () => setView(S.view === "combat" ? "sounds" : "combat"));
+    document.addEventListener("gmsb:settings", (e) => settingsSection(e.detail));
   }
 
   function start() {
